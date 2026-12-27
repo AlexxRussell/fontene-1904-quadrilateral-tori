@@ -1,6 +1,6 @@
 # Legendre Independence for Quadrilateral Tori and Higher-Genus Polyhedral Maps
 
-**Alexander J. D. Russell** · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0
+**Alexander J. D. Russell** · [ORCID 0009-0005-1759-4460](https://orcid.org/0009-0005-1759-4460) · Version 1.0.0 · Zenodo DOI: [10.5281/zenodo.25678334](https://doi.org/10.5281/zenodo.25678334)
 
 [Read the paper (PDF)](paper/fontene.pdf) · [LaTeX source](paper/fontene.tex) · [Lean 4.33.1 formalization](lean/) · [Citation metadata](ZENODO_METADATA.json)
 
