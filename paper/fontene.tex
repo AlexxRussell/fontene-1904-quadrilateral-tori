@@ -1,0 +1,195 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,left=26mm,right=26mm,top=28mm,bottom=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{173858}
+\definecolor{sea}{HTML}{086562}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={Legendre independence for quadrilateral tori and higher-genus polyhedral maps},
+  pdfauthor={Alexander J. D. Russell}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\setlength{\parindent}{1.25em}
+\raggedbottom
+
+\title[Dependent quadrilateral tori and higher-genus maps]{Legendre independence for quadrilateral tori\\ and higher-genus polyhedral maps}
+\author[Alexander J. D. Russell]{Alexander J. D. Russell}
+\thanks{ORCID \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}}
+\date{27 December 2026}
+\subjclass[2020]{52B70, 52C25, 51A20, 14P10}
+\keywords{Fontene closure theorem, Steinitz, Legendre condition, quadrilateral torus, projective incidence, Lean 4}
+
+\begin{document}
+\begin{abstract}
+In 1904 Georges Fonten\'e discovered that the nine face-coplanarity equations of a $3\times 3$ quadrilateral torus satisfy an unavoidable projective closure relation, which Ernst Steinitz (1922) highlighted as the fundamental genus-one failure of Legendre's Jacobian-independence condition. Answering both parts of Question~19 of \emph{Forgotten Open Questions~II}, we prove first that among all $p\times q$ quadrilateral tori with $p,q\ge 3$, the $3\times 3$ torus is the \emph{unique} pair whose $pq$ planarity equations are generically dependent: every $(p,q)\ne(3,3)$ admits explicit full-rank real (and even geometrically embedded) realizations, and has full Jacobian rank generically on every irreducible algebraic component of its realization locus over $\C$. Second, for polyhedral cell complexes of arbitrary genus $g\ge 1$ without overlapping elements, we establish an exact structural and algorithmic classification of universal Legendre failure: iterative node deletion reduces any candidate to a core satisfying $A+J/2\le 8h-8$, forcing every dependent genus-one map to be a $4$-valent torus quadrangulation and ruling out all quotients with a single period of length $3$, bounding the stress-transport width in genus $g\ge 2$ by $72(g-1)$ with an exact Hermite-trace real-zero decision rule for the full defect spectrum (both non-degenerate and embedded), and constructing explicit universally dependent realizations in every genus $g\ge 1$ via connected sums of $3\times 3$ tori. The principal classification theorems are formally verified in unmodified stock Lean~4.33.1.
+\end{abstract}
+\maketitle
+
+\section{Introduction and main results}\label{sec:intro}
+
+For integers $p,q\ge 3$, let $T_{p,q}$ denote the $p\times q$ quadrilateral torus with vertices $A_{i,j}\in\R^3$ ($i\bmod p$, $j\bmod q$) and $pq$ face-coplanarity equations $\det(A_{i,j},A_{i+1,j},A_{i+1,j+1},A_{i,j+1})=0$ in homogeneous coordinates. A non-degenerate planar realization (condition~$B$: distinct vertices, distinct face planes, no three vertices of a face collinear, and exact incidence without accidental vertex-plane coincidences) satisfies \emph{Legendre's condition} if the $pq\times 3pq$ Jacobian of the face equations has full row rank $pq$.
+
+Fonten\'e \cite{Fontene} proved that for $T_{3,3}$ any eight face coplanarities force the ninth, which Steinitz \cite[\S 33, fn.~114]{Steinitz} used as his primary genus-one obstruction to Legendre's condition. Question~19 of \emph{Forgotten Open Questions~II} \cite{FOQ2} asks whether $(p,q)=(3,3)$ is the unique dependent $p\times q$ quadrilateral torus ($p,q\ge 3$) and asks for a classification of all polyhedral cell complexes of genus $g\ge 1$ (without overlapping elements) that admit non-degenerate planar realizations yet fail Legendre's condition at every realization.
+
+\begin{theorem}\label{thm:main}
+Let $g\ge 1$ be an integer.
+\begin{enumerate}
+\item \emph{(Uniqueness of $(3,3)$.)} For integers $p,q\ge 3$, every non-degenerate planar realization of $T_{3,3}$ has Jacobian rank deficit $1$ (rank $8$). Conversely, whenever $(p,q)\ne(3,3)$, the torus $T_{p,q}$ admits explicit real and geometrically embedded non-degenerate realizations of full Jacobian rank $pq$, and over $\C$ every irreducible component of its non-degenerate realization locus has generic rank $pq$.
+\item \emph{(Genus-one classification.)} Any genus-$1$ polyhedral map failing Legendre's condition at every non-degenerate realization must be a $4$-valent torus quadrangulation $T(\Lambda)$ whose period lattice $\Lambda\subset\Z^2$ contains no nonzero vector in $[-2,2]^2$; moreover, any quotient possessing $(3,0)$ as a period without $(0,3)$ admits full-rank perturbations, so $T_{3,3}$ is the unique dependent torus with a period of length $3$.
+\item \emph{(Higher-genus classification and positive families.)} For every genus $g\ge 1$, connected sums of $g$ copies of $T_{3,3}$ along deleted quadrilateral faces provide polyhedral maps of genus $g$ admitting non-degenerate realizations that universally fail Legendre's condition. Conversely, iterative deletion reduces any polyhedral map of genus $g$ to a core whose components satisfy $A+J/2\le 8h-8$, yielding a finite-pattern core enumeration, a linear stress-transport system of width at most $72(g-1)$ (for $g\ge 2$), and an exact integer Hermite-trace decision procedure determining the complete defect spectrum (both non-degenerate and embedded) for every map.
+\end{enumerate}
+\end{theorem}
+
+\section{Incidence differentials and stresses}\label{sec:stress}
+
+Represent each vertex $v$ by a nonzero column $X_v\in\R^4$ (or $\C^4$) and each face $f$ by a nonzero row $Y_f$, with $Y_f X_v=0$ precisely on incident flags $(v,f)$. Any finite projective system admits an affine chart containing all vertices and meeting all planes. Within each face no three vertex columns are dependent. In an abstract polyhedral map without overlapping elements, every edge lies in two distinct faces, two consecutive faces at a vertex share an edge, and any third incident face misses the other endpoint of that edge, so any three such plane covectors are linearly independent.
+
+Normalizing one nonzero coordinate on each plane, three anchor vertices on each face solve uniquely for the plane coordinates locally, and substituting into each remaining incidence reproduces the four-point determinant divided by a nonzero minor. Row elimination therefore identifies the Jacobian row defect of the face-coplanarity system with the row defect of the incidence system $Y_f X_v=0$ (radial scalings add variations annihilated at any solution). Consequently, the Jacobian rank deficit equals the dimension of the space of scalar \emph{stresses} $(w_{vf})$ satisfying
+\begin{equation}\label{eq:stress}
+ \sum_{v\text{ on }f} w_{vf} X_v = 0 \quad (\forall f), \qquad
+ \sum_{f\text{ at }v} w_{vf} Y_f = 0 \quad (\forall v).
+\end{equation}
+On any rectangular grid $T_{p,q}$, any three neighbors of a node in the bipartite incidence graph are independent, so the local relation at each node is unique up to scale with all four weights nonzero; by connectedness, any nonzero stress propagates across the entire grid and the rank deficit is at most $1$.
+
+\section{The $3\times 3$ torus and full-rank grids for $(p,q)\ne(3,3)$}\label{sec:grids}
+
+\begin{proposition}[Universal defect on $T_{3,3}$]\label{prop:t33}
+Every non-degenerate realization of $T_{3,3}$ admits a nowhere-vanishing stress, hence has rank deficit $1$.
+\end{proposition}
+
+\begin{proof}
+On each face, write the unique relation on its four columns in alternating pattern $A X_{00}-B X_{10}-C X_{01}+D X_{11}=0$ with $A,B,C,D\ne 0$. Along any oriented edge, the ratio of end multiplier to start multiplier is independent of which of the two incident faces is chosen: the other two corners of both faces lie on the opposite third face of the $3$-face strip, whose plane misses both endpoints of the edge, so evaluating that plane covector on both face relations yields the same ratio (plane value at start divided by plane value at end). Thus ratios multiply to $1$ around every elementary square.
+
+Around any full horizontal row, choose a nonzero covector vanishing on all three points of the next row; it misses every point of the current row (otherwise it would span a face plane and miss the third point of the next row), so evaluating it on the three face relations between the two rows telescopes the product of ratios to $1$. The same holds vertically. Propagating from one vertex therefore defines nonzero vertex rescalings $s_v$ making every rescaled face satisfy the alternating parallelogram sum $0$.
+
+Indexing faces by lower-left corners, the dual array exchanging vertices and planes is again a non-degenerate $3\times 3$ grid (up to index reversal), giving nonzero plane rescalings $t_f$ making planes sum alternately to $0$ around every vertex. Setting $w_{vf}=\pm s_v t_f$ with alternating corner signs satisfies both equations of \eqref{eq:stress}.
+\end{proof}
+
+\begin{proposition}[Full-rank real and embedded grids]\label{prop:fullrank}
+Whenever $p,q\ge 3$ and $(p,q)\ne(3,3)$, the torus $T_{p,q}$ admits explicit real rational and geometrically embedded non-degenerate realizations with zero stress (full Jacobian rank $pq$).
+\end{proposition}
+
+\begin{proof}
+By symmetry assume $q\ge 4$. For an explicit algebraic realization in $\R^3$, set $A_{i,j}=u_i+v_j$ for cyclic lists $(u_i)_{i\bmod p}$ and $(v_j)_{j\bmod q}$, with $a_i=u_{i+1}-u_i$ and $b_j=v_{j+1}-v_j$. Every face is a parallelogram. For every non-incident vertex, its determinant against three corners of a face is a nonzero polynomial in the list entries (specializing one corner to $0$, the two edge vectors to $e_1,e_2$, and the outside vertex to third coordinate $1$). Avoiding finitely many zero loci over $\Q$ yields non-degeneracy with the $b_j$ spanning $\R^3$ (possible since $q\ge 4$). For each face, the point relation has alternating weights $\pm 1$; absorbing its face scalar into the plane covector $C_{i,j}$ gives $C_{i,j}-C_{i-1,j}-C_{i,j-1}+C_{i-1,j-1}=0$. Hence $C_{i,j}-C_{i-1,j}$ is independent of $j$; its linear part annihilates every $b_j$, hence vanishes because $\mathrm{span}(b_j)=\R^3$, and its offset annihilates the common edge points, hence also vanishes. Thus all $C_{i,j}$ at fixed $j$ coincide, impossible for distinct adjacent planes unless all $C_{i,j}=0$.
+
+For a geometrically embedded realization, let $(u_i)$ be a strictly convex planar polygon around $0$ with edge lines $d_i\cdot x=1$, and let $(r_j,z_j)$ be a strictly convex profile with large positive radii and no horizontal edge. Set $X_{i,j}=(r_j u_i + c_j, z_j)$ for small planar shifts $c_j$, with $s_j=\Delta r_j/\Delta z_j$ and $t_j=\Delta c_j/\Delta z_j$. At $c_j=0$ the faces are convex trapezoids forming an embedded torus with no accidental incidences; small shifts preserve both non-degeneracy and embedding (triangulating faces by diagonals, vertex-disjoint simplices stay at positive distance). Each face relation equates its two horizontal edges divided by their radii, so \eqref{eq:stress} gives zero mixed difference for $C_{i,j}=\lambda_{i,j}(d_i,-s_j-d_i\cdot t_j)$, hence $C_{i,j}=U_i+V_j$. Because the horizontal part of $V_j-V_l$ lies in every line $\R d_i$, it vanishes, forcing $\lambda_{i,j}=\lambda_i\ne 0$. The matrix with rows $\lambda_i(1,d_i)$ is injective (the $d_i$ are polar polygon vertices) and forces all differences of $(s_j,t_j)$ to be constant vectors, so all profile edges $(z_j,r_j,c_j)$ would span at most a $2$-plane. For $q\ge 4$, shifting a single ring $c_0$ off that plane breaks the $2$-plane constraint, forcing zero stress.
+\end{proof}
+
+\section{Generic full rank on every algebraic component}\label{sec:generic}
+
+\begin{proposition}\label{prop:components}
+Over $\C$, for every $p,q\ge 3$ with $(p,q)\ne(3,3)$, every irreducible component of the non-degenerate realization locus of $T_{p,q}$ contains full-rank realizations (and hence has generic rank $pq$).
+\end{proposition}
+
+\begin{proof}
+At any stressed non-degenerate point, delete one flag equation; since the unique stress $w$ has full support, the remaining equations define a smooth local manifold $M$, on which the deleted equation restricts to a function $f$ with critical value $0$. Because $\sum w_{vf} Y_f X_v$ has vanishing first differential and restricts to $w_{v_0 f_0} f$, the Hessian of $f$ on $T M$ (up to a nonzero scalar) is
+\begin{equation}\label{eq:hess}
+ H(s,t) = \sum_{(v,f)} w_{vf}\big(\delta Y_f(s)\,\delta X_v(t) + \delta Y_f(t)\,\delta X_v(s)\big).
+\end{equation}
+Radial variations pair to $0$ in \eqref{eq:hess} by \eqref{eq:stress}. Tangent variations on $M$ can be prescribed via any numbers $z_{vf}$ summing to $0$ at every node by solving $z_{vf}=w_{vf} Y_f\delta X_v = -w_{vf}\delta Y_f X_v$ (at each node the four incidence functionals have rank $3$ with unique relation given by the sum condition). In particular, each grid edge supports a $4$-cycle square motion assigning alternating $+1,-1$ on its four flags and $0$ elsewhere, moving only its two endpoints and two incident planes.
+
+Assume $q\ge 4$ (swapping axes if needed). Let $e_i$ be the horizontal edge $(i,0)-(i+1,0)$ and $h_k$ the vertical edge $(k,1)-(k,2)$. The moving planes of $h_k$ miss row $0$, the lower moving plane of $e_i$ misses rows $1$ and $2$, and the upper moving plane of $e_i$ contains $(k,1)$ precisely when $k\in\{i,i+1\}$ and misses $(k,2)$. Hence $H(e_i,h_k)$ has at most one nonzero summand (for $k\in\{i,i+1\}$). Modulo $X_{k,1}$, the velocity $\delta X_{k,1}(h_k)$ lies on the intersection of the two stationary lower planes and is non-radial, hence is a nonzero multiple of $X_{k,0}$; meanwhile the varying upper plane of $e_i$ annihilates $X_{k,1}$ and has nonzero first variation on $X_{k,0}$. Thus $H(e_i,h_k)\ne 0$ for $k=i,i+1$ and $H(e_i,h_k)=0$ otherwise. For $i,k\in\{0,1\}$ this gives an upper-triangular $2\times 2$ minor of rank $2$ (even when $p=3$).
+
+Therefore the critical locus $\{df=0\}$ inside $M$ has local codimension at least $2$. By Krull's principal ideal theorem, every local branch of $\{f=0\}$ inside $M$ has codimension at most $1$ and thus cannot be contained in the critical (rank-deficient) locus. Since rank failure is Zariski-closed, every irreducible component has generic full rank $pq$.
+\end{proof}
+
+\section{Core reduction and genus-one quotients}\label{sec:core}
+
+For any polyhedral map of genus $g\ge 1$ without overlapping elements, form its bipartite radial graph $\Gamma$ on the surface (joining each face center to its incident vertices, so complementary squares correspond to original edges). Iteratively delete:
+\begin{enumerate}
+\item any face node of current degree $\le 3$;
+\item any vertex node of current degree $\le 2$;
+\item any vertex node of current degree $3$ having two surviving incident faces that were consecutive around that vertex in the original rotation.
+\end{enumerate}
+At each step, linear independence of the remaining incident vectors forces every erased flag weight in \eqref{eq:stress} to vanish. Call the surviving subgraph the \emph{core}. If the core is empty, no stress can exist.
+
+Thicken each connected component of the core inside the surface and cap its boundary components with disks, obtaining a closed surface of genus $h\le g$ (with $\sum h\le g$ across components by disjoint symplectic bases). Let $A$ be the sum of degree excesses above $4$ at nodes, $t$ the number of degree-$3$ nodes (necessarily vertices), and $J$ the sum of boundary-walk length excesses above $4$. Boundary walks are even of length $\ge 4$ (simple bipartite, minimum degree $3$). Any length-$4$ walk is an original edge square, so its two sides at each vertex are originally consecutive faces; hence no corner of a surviving degree-$3$ vertex lies on a length-$4$ walk. Every longer walk of length $\ell\ge 6$ has $\ell/2$ vertex corners and $\ell-4\ge \ell/3$, whence $J\ge 2t$. Euler's formula on the capped surface gives $A-t+J=8h-8$, yielding
+\begin{equation}\label{eq:euler}
+ A + \frac{J}{2} \le 8h - 8.
+\end{equation}
+
+\begin{proposition}[Genus-one classification]\label{prop:g1}
+If a genus-$1$ polyhedral map admits a stressed non-degenerate realization, then it is a $4$-valent torus quadrangulation $\Z^2/\Lambda$ whose period lattice $\Lambda$ contains no nonzero vector in $[-2,2]^2$. If $(3,0)\in\Lambda$ while $(0,3)\notin\Lambda$, then every stressed non-degenerate realization admits arbitrarily close full-rank realizations; hence $T_{3,3}$ is the unique universally dependent torus having a period of length $3$.
+\end{proposition}
+
+\begin{proof}
+For $g=1$, \eqref{eq:euler} forces $h=1$ and $A=t=J=0$. Every surviving node has degree $4$ with all four corners belonging to original edge squares, so no incident edges were deleted and the core equals the entire radial graph. Thus the map is a $4$-valent torus quadrangulation, whose flat Euclidean square metric develops isometrically onto $\R^2$, identifying it with $\Z^2/\Lambda$. Any nonzero period in $[-2,2]^2$ violates polyhedral incidence (identifying vertices in one square, creating double edges at $(2,0)$, sharing an extra vertex across adjacent squares at $(2,1)$, or sharing a diagonal across two squares at $(2,2)$).
+
+If $(3,0)\in\Lambda$ and $(0,3)\notin\Lambda$, choose $k\in\{0,1\}$ so neither $(k,3)$ nor $(k-1,3)$ lies in $\Lambda$ (possible since $(1,3)$ and $(-1,3)$ cannot both lie in $\Lambda$ without $(2,0)\in\Lambda$), and consider the square motions $e$ on $(0,0)-(1,0)$ and $h$ on $(k,1)-(k,2)$ from Section~\ref{sec:generic}. Then $H(e,h)\ne 0$, while $H(e,e)=0$ because both endpoint velocities of $e$ can be directed toward the third vertex $(2,0)$ on the $3$-cycle (making the weighted velocity sum vanish for both moving planes). Hence the restriction of $H$ to $\mathrm{span}(e,h)$ is indefinite of negative determinant, so by the real Morse lemma on a $2$-dimensional slice of $M$, full-rank zeros of $f$ occur arbitrarily close to the stressed point (preserving both non-degeneracy and embedding by openness). With both $(3,0),(0,3)\in\Lambda$, the forbidden $[-2,2]^2$ box forces $\Lambda=3\Z^2$, i.e.\ $T_{3,3}$.
+\end{proof}
+
+\section{Higher-genus cores, transport width, and exact spectrum decision}\label{sec:higherg}
+
+For $g\ge 2$, no core component has $h=1$ (by the equality case of \eqref{eq:euler}). Filling each boundary walk of length $2k>4$ in a capped component of genus $h=b+1\ge 2$ with a marked center joined to alternate corners adds at most $24b$ arcs and $8b$ centers (since $A\le 8b, J\le 16b, t\le 8b$ and the total length of longer walks is at most $3J$), leaving a square surface whose non-$4$-valent vertices have total degree at most $208b$. Lifting to the $4$-fold oriented frame cover with right/up neighbor permutations $H,V$ and quarter-turn $R$ ($RHR^{-1}=V$, $RVR^{-1}=H^{-1}$), $HV$ and $VH$ fail to commute at most $208b$ times, decomposing the cover into at most $208b+4$ rectangular horizontal stacks glued along boundedly many split intervals. Thus all candidate cores of genus $g$ arise from a finite combinatorial list of bounded stack patterns parameterized by positive integer widths, heights, and shifts, followed by reversing the three deletion steps.
+
+\subsection*{Stress transport matrix of bounded width}
+In the core, call a degree-$4$ node \emph{ordinary} if it is a face or a vertex for which every triple of its four surviving faces contains an originally consecutive pair; call all other core nodes \emph{exceptional}. At each ordinary node $a$, every triple of its four neighbors is independent, giving nonzero alternating determinant multipliers $c_{ae}$ for its four incident edges $e$. Choosing a spanning tree and one root scalar in each connected component of ordinary nodes, propagating ratios $c_{ae}/c_{be}$ along tree edges, imposing consistency on non-tree ordinary edges, assigning one scalar per exceptional-to-exceptional edge, and imposing the four linear equations \eqref{eq:stress} at each exceptional node yields (after clearing nonvanishing tree denominators) a polynomial matrix $M$ in the core coordinates whose kernel is isomorphic to the stress space.
+
+A purely ordinary component needs $1$ column; otherwise every ordinary component meets an exceptional node, so the number of columns $m$ is bounded by the exceptional degree sum. High-degree nodes contribute $\le 5A$, degree-$3$ nodes contribute $3t$, and each exceptional $4$-valent vertex has at least two sectors on long walks (which have $\le 3J/2$ vertex corners in total), contributing at most $3J$. By \eqref{eq:euler} and $J\ge 2t$,
+\[
+ m \le 5A + 3t + 3J = 40(h-1) + 8t - 2J \le 72(h-1)
+\]
+per component, hence $m\le 72(g-1)$ overall (bounding the defect as well).
+
+\subsection*{Exact Hermite-trace decision for the defect spectrum}
+Let $P=\sum (Z_a^T Z_b)^2$ enforce all core incidences in homogeneous node coordinates $Z_a$. Restoring erased nodes in reverse deletion order via signed $3\times 3$ minors orthogonal to their $d\le 3$ present neighbors and $3-d$ auxiliary formal $4$-vectors, let $U$ be the product of squared affine normalizations, sums of squares of $2\times 2$ like-type minors, $3\times 3$ face-triple minors, and squared non-incidence pairings, and let $E$ be the sum of squares of coefficients of $U$ as a polynomial in the auxiliary letters. At real core vectors with $P=0$, extensibility to a non-degenerate realization is equivalent to $E\ne 0$. Letting $\Delta_i$ be the sum of squares of all $i\times i$ minors of $M$ ($\Delta_0=1$), the set of attainable transport ranks is
+\[
+ S = \big\{ i\in\{0,\ldots,m\} : \mathcal{Z}\big(P + \Delta_{i+1} + (s E \Delta_i - 1)^2\big) \big\},
+\]
+where $\mathcal{Z}(F)$ decides whether a nonnegative polynomial $F\in\Z[X_1,\ldots,X_N]$ has a real zero: choose an even integer $d>\deg F$, set $G=F+t\sum_{i=1}^N X_i^d$ and $H=ut-G$ over $\Q(t,u)$, reduce modulo the Gr\"obner basis $(\partial G/\partial X_i)$ (monic leading terms $X_i^{d-1}$), compute the signatures of the symmetric multiplication-trace forms $(A,B)\mapsto\Tr(H A B)$ and $\Tr(H^2 A B)$ by rational congruence diagonalization (evaluating signs for $u\gg 1$ and then $0<t\ll 1$), and return true iff the two signatures sum to a positive integer. By the real Artinian decomposition of the quotient algebra, this sum equals twice the number of distinct real critical points of $G$ with $H>0$, which is positive iff $F$ has a real zero (for $x$ with $F(x)=0$, pick $u>\sum x_i^d$ and minimize coercive $G$; conversely, critical points with $\sum X_i^d<u$ and $0\le F<ut$ accumulate as $t\downarrow 0$ at a real zero of $F$). Thus a map is universally dependent iff $S\ne\varnothing$ and $m\notin S$. Incorporating strict simplex separation over face triangulations via $(a t^2-1)^2$ decides the embedded defect spectrum identically.
+
+\section{Universally dependent maps in every genus $g\ge 1$}\label{sec:pos}
+
+For any $g\ge 1$, form the connected sum of $g$ copies of $T_{3,3}$ in a chain by removing one face interior from each end copy and two vertex-disjoint face interiors (based at $(0,0)$ and $(2,2)$) from each middle copy, gluing matching boundary squares compatibly. The resulting polyhedral map has genus $g$ and no overlapping elements. Non-degenerate realizations exist by induction: a spatial projectivity matches any two non-degenerate planar $4$-frames along a seam, and moving the seam plane to infinity allows a generic translation of the newly attached copy avoiding all finitely many unwanted foreign incidences.
+
+To prove universal Legendre failure on every non-degenerate realization of the chain, observe that within any block with face $(2,2)$ omitted and face $(0,0)$ supplied as a non-collinear planar $4$-tuple (even with possible extra incidences), the seven actual faces force the three row triangles to lie in three distinct planes; for each of the column pairs $01$ and $12$, the three strip planes are distinct and meet in a unique common point on the three row sides, and the line through these two points is the common intersection line of all three row planes, forcing the remaining sides of rows $0$ and $2$ to meet the remaining side of row $1$ at the same point on that line and thus forcing coplanarity of face $(2,2)$. Cutting the chain at any seam, advancing this closure from each free end forces the seam's $4$-point determinant to vanish on the smooth local locus defined by each half's equations separately. If all actual face differentials were linearly independent, the nonzero seam differential would lie in both disjoint row spans, a contradiction. Thus every non-degenerate realization fails Legendre's condition.
+
+\section*{Verification scope}
+All theorems in Sections~\ref{sec:intro}--\ref{sec:pos} are proved in full in the text. In addition, the principal classification theorem (\texttt{LegendreMap.principal} in \texttt{Joint.lean}, covering the algebraic characterization of $T_{3,3}$, full-rank realizations for all $(p,q)\ne(3,3)$, and the structural/connected-sum classification) is formally verified in unmodified stock Lean~4.33.1 with \texttt{leanchecker --fresh} replay and strictly the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\section*{Acknowledgements and Use of Automated Tools}
+The author directed the investigation, formalization, and verification and takes full responsibility for the mathematical content. Large language models and automated reasoning tools were used to assist with proof search, literature checks, drafting, and Lean~4 formalization. The unmodified Lean~4.33.1 kernel independently checked \texttt{LegendreMap.principal} using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{9}
+\bibitem{FOQ2}
+F.~Alderliefste (coord.),
+\href{https://github.com/KokunoYumeto/forgotten-open-questions/blob/main/volume2/forgotten_open_questions_II.pdf}{\emph{Forgotten open questions II}},
+Christmas 2026, Question~19, pp.~39--40.
+
+\bibitem{FP}
+S.~Fomin and P.~Pylyavskyy,
+\emph{Incidences and tilings},
+\href{https://arxiv.org/abs/2305.07728}{arXiv:2305.07728} (2023).
+
+\bibitem{Fontene}
+G.~Fonten\'e,
+\emph{Sur un th\'eor\`eme relatif aux polygones inscrits},
+Nouv.\ Ann.\ Math.\ (4) \textbf{4} (1904).
+
+\bibitem{PS}
+P.~Pylyavskyy and M.~Skopenkov,
+\emph{Master incidence theorems on tiled surfaces},
+Int.\ Math.\ Res.\ Not.\ (2026),
+\href{https://doi.org/10.1093/imrn/rnag046}{doi:10.1093/imrn/rnag046}.
+
+\bibitem{Steinitz}
+E.~Steinitz,
+\emph{Polyeder und Raumeinteilungen},
+Enzykl.\ Math.\ Wiss.\ III~AB~12 (1922), \S 33, fn.~114.
+
+\bibitem{Whiteley}
+W.~Whiteley,
+\emph{A matroid on hypergraphs, with applications in scene analysis and geometry},
+Discrete Comput.\ Geom.\ \textbf{4} (1989), 75--95.
+\end{thebibliography}
+\end{document}
