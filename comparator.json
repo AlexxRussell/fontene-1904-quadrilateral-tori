@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QuadTori.rank_classification",
+    "QuadTori.three_by_three_rank",
+    "QuadTori.incidence_classification",
+    "QuadTori.three_by_three_stress",
+    "QuadTori.component_rank",
+    "QuadTori.girth_stress_bound"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

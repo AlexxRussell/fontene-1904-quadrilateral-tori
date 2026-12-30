@@ -1,58 +1,62 @@
-import Mathlib.Algebra.Algebra.Rat
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.DualNumber
-import Mathlib.Algebra.Module.Defs
-import Mathlib.Algebra.Module.Submodule.Union
-import Mathlib.Algebra.MvPolynomial.Funext
-import Mathlib.Algebra.MvPolynomial.PDeriv
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Set.Finite.Range
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Basis.VectorSpace
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.DivisionRing
-import Mathlib.LinearAlgebra.Dimension.RankNullity
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.LinearAlgebra.Dual.Defs
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.LinearAlgebra.LinearIndependent.Defs
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Pi
-import Mathlib.LinearAlgebra.Prod
-import Mathlib.LinearAlgebra.Projection
-import Mathlib.Logic.Relation
-import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
-import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-import Mathlib.RingTheory.Localization.Integer
-import Mathlib.RingTheory.Nullstellensatz
-import Mathlib.RingTheory.Polynomial.Basic
-import Mathlib.RingTheory.RegularLocalRing.Polynomial
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Algebra.Rat
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.DualNumber
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Algebra.Module.Submodule.Union
+public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Set.Finite.Range
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.DivisionRing
+public import Mathlib.LinearAlgebra.Dimension.RankNullity
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.LinearAlgebra.Prod
+public import Mathlib.LinearAlgebra.Projection
+public import Mathlib.Logic.Relation
+public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+public import Mathlib.RingTheory.Ideal.MinimalPrime.Noetherian
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import Mathlib.RingTheory.Localization.Integer
+public import Mathlib.RingTheory.Nullstellensatz
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.RingTheory.RegularLocalRing.Polynomial
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 section GridDefsScope
 /-! Incidence differentials in homogeneous coordinates for a toroidal grid. -/
@@ -2629,7 +2633,7 @@ def reduce (x : σ → ℝ) (f : Guard σ τ) : MvPolynomial τ ℝ :=
   MvPolynomial.map (aeval x : Pol σ →ₐ[ℚ] ℝ).toRingHom f
 
 def coefficients (T : ι → Guard σ τ) (i : ι) : Set (Pol σ) :=
-  Set.range (fun d => coeff d (T i))
+  Set.range (fun d => (T i).coeff d)
 
 def valid (T : ι → Guard σ τ) (x : σ → ℝ) (y : τ → ℝ) : Prop :=
   ∀ i, eval y (reduce x (T i)) ≠ 0
@@ -2646,7 +2650,7 @@ lemma detected (x : σ → ℝ) (T : ι → Guard σ τ) :
   · intro h i
     obtain ⟨d,hd⟩ := MvPolynomial.ne_zero_iff.mp (h i)
     rw [reduce, coeff_map] at hd
-    exact ⟨coeff d (T i), ⟨d,rfl⟩,hd⟩
+    exact ⟨(T i).coeff d, ⟨d,rfl⟩,hd⟩
 
 theorem fresh [Fintype ι] (T : ι → Guard σ τ) (x : σ → ℝ) :
     (∃ y, valid T x y) ↔ passes (coefficients T) x := by
@@ -2886,7 +2890,7 @@ theorem maximal (A : Matrix J T ℝ) :
     obtain ⟨U,f,fi,hs,hl⟩ := exists_linearIndependent' ℝ A.col
     let _ : Fintype U := Fintype.ofInjective f fi
     have hc : Fintype.card J = Fintype.card U := by
-      rw [← ha, Matrix.rank_eq_finrank_span_cols, ← hs, finrank_span_eq_card hl]
+      rw [← ha, ← Matrix.finrank_span_range_col, ← hs, finrank_span_eq_card hl]
     let e := Fintype.equivOfCardEq hc
     refine ⟨f ∘ e, ?_⟩
     have hi : LinearIndependent ℝ (A.submatrix id (f ∘ e)).col := hl.comp e e.injective
@@ -4065,7 +4069,7 @@ lemma extra_col (h : extendsRows D S) (x : Coord V → ℝ) (y : Coord W → ℝ
 lemma preserve [Fintype V] [Fintype W] (h : extendsRows D S)
     (x : Coord V → ℝ) (y : Coord W → ℝ) :
     (FaceRank.jacobian S (config x y)).rank = (matrix D x).rank := by
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col]
   suffices hspan : Submodule.span ℝ (Set.range (FaceRank.jacobian S (config x y)).col) =
       Submodule.span ℝ (Set.range (matrix D x).col) by rw [hspan]
   apply le_antisymm

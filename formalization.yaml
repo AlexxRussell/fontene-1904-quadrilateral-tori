@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: Legendre independence for quadrilateral tori
+  description: A p × q quadrilateral torus is realized in space when the four vertices of every
+    face lie in one plane that contains no other vertex. Legendre's condition asks that the pq
+    planarity equations have independent differentials. For p, q ≥ 3 the 3 × 3 torus is the only
+    exception. Every realization of the 3 × 3 torus has rank 8 instead of 9, and every other torus
+    has a real realization of full rank pq. Over any field the rank is generically full on every
+    component of the variety of planarity equations whose generic point is a realization. A further
+    theorem bounds the dimension of the stresses of an incidence graph by its genus when all boundary
+    walks have length at least 12.
+  authors:
+    - Alexander J. D. Russell
+  responsible_maintainers:
+    - Alexander J. D. Russell
+  license: MIT
+
+classification:
+  arxiv:
+    - math.MG
+    - math.CO
+  msc2020:
+    - 52C25
+    - 52B70
+    - 05C10
+
+sources:
+  - title: Legendre independence for quadrilateral tori and higher-genus polyhedral maps
+    authors:
+      - Alexander J. D. Russell
+    id: https://doi.org/10.5281/zenodo.25678334
+    location: v1.0.0, Main theorem, part 1, with the propositions on the 3 × 3 torus, full-rank
+      grids and components
+    type: paper
+    relationship: formalizes
+    author_endorsement: participated
+    note: Realizability and the exact rank classification for p × q tori over the real numbers,
+      the corresponding statements for points and planes in homogeneous coordinates, generic full
+      rank on components over any field, and a genus bound for stresses under a girth hypothesis.
+  - title: Sur un théorème relatif aux polygones inscrits
+    authors:
+      - Georges Fontené
+    id: https://doi.org/10.5281/zenodo.25678334
+    location: Nouvelles Annales de Mathématiques, series 4, volume 4 (1904), as cited in the paper
+    type: paper
+    relationship: background
+    note: The closure relation behind the 3 × 3 exception.
+  - title: Forgotten open questions II
+    contributors:
+      - name: Floris Alderliefste
+        role: coordinator
+    id: https://github.com/KokunoYumeto/forgotten-open-questions/blob/567cdc41d105e38dda0eb9f6fa9c0b3f4c2dedcf/volume2/forgotten_open_questions_II.pdf
+    location: Question 19, pages 39 to 40
+    type: other
+    relationship: background
+    note: The modern question on failures of the condition of Legendre.
+  - title: A matroid on hypergraphs, with applications in scene analysis and geometry
+    authors:
+      - Walter Whiteley
+    id: https://doi.org/10.1007/BF02187716
+    location: Discrete & Computational Geometry 4 (1989), pages 75 to 95
+    type: paper
+    relationship: background
+    note: Independence of incidence conditions for generic pictures.
+
+related_formalizations:
+  - id: https://github.com/AlexxRussell/fontene-1904-quadrilateral-tori/tree/a6ea15b8f164151cc87d4a7d35fde13a4a953a89/lean
+    relationship: builds-on
+    note: The published file Joint.lean, with the definitions and the full principal theorem unchanged.
+
+status:
+  scope: Realizability and the exact rank classification for p × q tori over the real numbers,
+    the corresponding statements for points and planes in homogeneous coordinates, generic full
+    rank on components over any field, and a genus bound for stresses under a girth hypothesis.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: QuadTori.rank_classification
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: QuadTori.three_by_three_rank
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: QuadTori.incidence_classification
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: QuadTori.three_by_three_stress
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: QuadTori.component_rank
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+    - declaration: QuadTori.girth_stress_bound
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms:
+        - propext
+        - Classical.choice
+        - Quot.sound
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - OpenAI GPT-6.3-Astra
+        - Anthropic Claude Opus
+      tool_setup: Proof search, computation, drafting and Lean formalization of the original results.
+    - method: agent
+      models:
+        - Anthropic Fable
+      tool_setup: Automated review of the original arguments.
+    - method: agent
+      models:
+        - Anthropic Claude Opus 5.6
+      tool_setup: Lean 4.37.1 module migration, Mathlib compatibility, selection and wording of
+        the Challenge statements, drafting of the documentation and build checks.
+  notes: Alexander J. D. Russell directed the work and takes responsibility for the mathematics
+    and formalization. The source archive records the original verification.
+
+fidelity:
+  divergences: The six targets are parts of the theorem LegendreMap.principal, which the library
+    proves in full. Its remaining parts, on general face tables, transport of stresses, component
+    dimensions and connected sums, need many more definitions and are not separate targets. In
+    the genus bound the Euler relation and the boundary walk lengths are hypotheses, and the graph
+    is not constructed from a surface. Embeddedness of the realizations and the classification
+    of quotient tori by period lattices are not claimed.
+
+review:
+  status: agent-reviewed
+  notes: During the port the statements were compared with the published release and papers with
+    automated assistance. The Solution is built independently of the Challenge. No external human
+    peer review of this port is claimed.
+
+alignment:
+  statements:
+    - source: Main theorem, part 1
+      lean: QuadTori.rank_classification
+      module: Solution
+      status: proved
+      note: Realizability for all p, q ≥ 3 and existence of a full-rank realization exactly when
+        (p,q) ≠ (3,3).
+    - source: Proposition on the universal defect of the 3 × 3 torus
+      lean: QuadTori.three_by_three_rank
+      module: Solution
+      status: proved
+      note: Rank 8 at every realization.
+    - source: Section on incidence differentials and stresses
+      lean: QuadTori.incidence_classification
+      module: Solution
+      status: proved
+      note: The same dichotomy in homogeneous coordinates.
+    - source: Proposition on the universal defect of the 3 × 3 torus
+      lean: QuadTori.three_by_three_stress
+      module: Solution
+      status: proved
+      note: Propagation of a zero stress coefficient, so the stress space has dimension at most
+        one.
+    - source: Proposition on components
+      lean: QuadTori.component_rank
+      module: Solution
+      status: proved
+      note: Full generic rank over any field, on components whose generic point is a realization.
+    - source: Section on higher-genus cores
+      lean: QuadTori.girth_stress_bound
+      module: Solution
+      status: proved
+      note: The inequality (l-2) dim ≤ 2l(g-1) under the stated girth and Euler hypotheses.
